@@ -1,7 +1,7 @@
 import express from "express";
 const router = express.Router();
 
-const posts = [{userID: 1, title: "Post One"},
+let posts = [{userID: 1, title: "Post One"},
               {userID: 2, title: "Post Two"},
               {userID: 3, title: "Post Three"},]
 
@@ -52,6 +52,19 @@ router.put('/:id', (req, res) => {
 
   post.title = req.body.title;
   res.status(200).json(posts)
+});
+
+// Delete a post
+router.delete('/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const post = posts.find((post) => post.userID === id);
+
+  if (!post) {
+    return res.status(404).json({message: `Cant find post with the id of ${id}`});
+  }
+
+  posts = posts.filter((post) => post.userID !== id);
+  res.status(200).json(posts);
 });
 
 export default router
