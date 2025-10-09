@@ -6,7 +6,7 @@ let posts = [{userID: 1, title: "Post One"},
               {userID: 3, title: "Post Three"},]
 
 // Get all posts && limit posts
-router.get("/", (req, res) => {
+router.get("/", (req, res, next) => {
   const limit = parseInt(req.query.limit)
   if (!isNaN(limit) && limit > 0){
     return res.json(posts.slice(0, limit));
@@ -16,33 +16,38 @@ router.get("/", (req, res) => {
 });
 
 // Get Specific Post ID
-router.get("/:id", (req, res) => {
+router.get("/:id", (req, res, next) => {
   const id = parseInt(req.params.id)
   const post = posts.find((post) => post.userID === id);
 
   if (!post) {
-    return res.status(404).json({message: `Cant find post with the id of ${id}`})
+    const error = new Error(`Cant find post with the id of ${id}`)
+    error.status = 404;
+    return next(error);
   }
   res.status(200).json(post)
 });
 
 // Create new post
-router.post('/', (req, res) => {
-    const newPost = {
-        userID: posts.length + 1,
-        title: req.body.title
-    };
-
-    if (!newPost.title) {
-        return res.status(400).json({message: 'Please include a title'});
+router.post('/', (req, res, next) => {
+    // Check if req.body exists first!
+    if (!req.body || !req.body.title) {
+        const error = new Error(`Please Include a Title`);
+        error.status = 400;
+        return next(error);
     }
 
+    const newPost = {
+        userID: posts.length + 1,
+        title: req.body.title,
+    };
+
     posts.push(newPost);
-    res.status(201).json(posts)
-})
+    res.status(201).json(posts);
+});
 
 // Update a post
-router.put('/:id', (req, res) => {
+router.put('/:id', (req, res, next) => {
     const id = parseInt(req.params.id);
     const post = posts.find((post) => post.userID === id);
 
@@ -55,7 +60,7 @@ router.put('/:id', (req, res) => {
 });
 
 // Delete a post
-router.delete('/:id', (req, res) => {
+router.delete('/:id', (req, res, next) => {
     const id = parseInt(req.params.id);
     const post = posts.find((post) => post.userID === id);
 
